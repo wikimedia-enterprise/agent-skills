@@ -54,16 +54,16 @@ Requests name a project by its identifier, such as `enwiki` for English Wikipedi
 - **Structured Contents.** Beta: the endpoints are experimental and not covered by an SLA, and fields can change as the parsers improve. Responses use the `structured_content` model, not the article model, so check which fields it adds and leaves out in `https://enterprise.wikimedia.com/api/structured-contents.md` before parsing.
 - **Errors.** Status codes and what each means: `https://enterprise.wikimedia.com/docs/status-codes.md`. A `401` means the token is missing, invalid or expired. When calls fail without a clear reason, check `https://status.enterprise.wikimedia.com/`.
 
-## Moving from the Wikimedia Foundation APIs
+## Moving from the Foundational APIs
 
-When code that used the Action API, the MediaWiki REST API or the Wikimedia REST API moves to Wikimedia Enterprise, four behaviors differ:
+When code that used the Foundational APIs (the Action API, the MediaWiki REST API or the Wikimedia REST API) moves to Wikimedia Enterprise, four behaviors differ:
 
 - **Names match exactly.** Article Lookup does not upper-case the first letter or follow redirects: a lowercase or redirect title returns `404`. Look up the article's own title. Each article lists the titles that redirect to it in its `redirects` field, so a redirect map can be built from a snapshot or from lookups.
 - **One name per request.** There is no equivalent of passing several titles in one call. For many articles, use the Snapshot API, or the Realtime API to keep a copy current.
 - **No conditional requests.** Responses carry no `ETag` or `Last-Modified`, so check `version.identifier` or `date_modified` (request only those with `fields`) to tell whether an article changed.
 - **Wikidata uses the same token.** Items and properties are at `/v2/wikidata/items/{identifier}` and `/v2/wikidata/properties/{identifier}` (Beta). A few very large items can't be returned by On-demand; read those from the Wikidata snapshot, as the On-demand guide explains.
 
-Revision history, search and media files are not part of Wikimedia Enterprise: keep using the Wikimedia Foundation APIs for those, within their rate limits (`https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits`).
+Revision history, search and media files are not part of Wikimedia Enterprise: keep using the Foundational APIs for those, within their rate limits (`https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits`).
 
 ## Licensing and attribution
 
