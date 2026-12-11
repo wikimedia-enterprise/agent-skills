@@ -48,7 +48,7 @@ Requests name a project by its identifier, such as `enwiki` for English Wikipedi
 
 ## Working with each API
 
-- **Snapshot API.** List what is available (`/v2/snapshots`), read one snapshot's info, and request the download headers before every download. A download is a `tar.gz` holding NDJSON, one article per line. Very large projects such as English Wikipedia can be fetched in chunks. Bundles can hold a few duplicate articles: keep the one with the highest `version.identifier`.
+- **Snapshot API.** List what is available (`/v2/snapshots`), read one snapshot's info, and request the download headers before every download. A download is a `tar.gz` holding one or more NDJSON files, one article per line. Very large projects such as English Wikipedia can be fetched in chunks. Bundles can hold a few duplicate articles: keep the one with the highest `version.identifier`.
 - **On-demand API.** Article Lookup (`/v2/articles/{name}`) takes the article name, which is case sensitive, with spaces as underscores or percent-encoding. An unfiltered name matches across every project, so filter on `is_part_of.identifier` when you want one project. Use `fields`, `filters` and `limit` to keep responses small: `https://enterprise.wikimedia.com/docs/filtering.md`. Cache responses you will request again.
 - **Realtime API.** Reconnect from where you left off with `since`, or with `since_per_partition`, whose keys are partition numbers rather than parts, and record event IDs to drop duplicates. Parallel connections and the replay window are in the Realtime guide.
 - **Structured Contents.** Beta: the endpoints are experimental and not covered by an SLA, and fields can change as the parsers improve. Responses use the `structured_content` model, not the article model, so check which fields it adds and leaves out in `https://enterprise.wikimedia.com/api/structured-contents.md` before parsing.
@@ -58,9 +58,9 @@ Requests name a project by its identifier, such as `enwiki` for English Wikipedi
 
 When code that used the Foundational APIs (the Action API, the MediaWiki REST API or the Wikimedia REST API) moves to Wikimedia Enterprise, four behaviors differ:
 
-- **Names match exactly.** Article Lookup does not upper-case the first letter or follow redirects: a lowercase or redirect title returns `404`. Look up the article's own title. Each article lists the titles that redirect to it in its `redirects` field, so a redirect map can be built from a snapshot or from lookups.
+- **Names match exactly.** Article Lookup does not upper-case the first letter or follow redirects: a lowercase or redirect title returns `404`. Look up the article's own title. To accept redirect titles, build a map from a snapshot: each article lists the titles that redirect to it in its `redirects` field, which Structured Contents responses leave out.
 - **One name per request.** There is no equivalent of passing several titles in one call. For many articles, use the Snapshot API, or the Realtime API to keep a copy current.
-- **No conditional requests.** Responses carry no `ETag` or `Last-Modified`, so check `version.identifier` or `date_modified` (request only those with `fields`) to tell whether an article changed.
+- **No conditional requests.** Article Lookup responses carry no `ETag` or `Last-Modified`, so check `version.identifier` or `date_modified` (request only those with `fields`) to tell whether an article changed.
 - **Wikidata uses the same token.** Items and properties are at `/v2/wikidata/items/{identifier}` and `/v2/wikidata/properties/{identifier}` (Beta). A few very large items can't be returned by On-demand; read those from the Wikidata snapshot, as the On-demand guide explains.
 
 Revision history, search and media files are not part of Wikimedia Enterprise: keep using the Foundational APIs for those, within their rate limits (`https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits`).
@@ -74,6 +74,6 @@ Most Wikimedia content is licensed CC BY-SA 4.0, some CC BY. Reuse requires attr
 - Go: `https://github.com/wikimedia-enterprise/wme-sdk-go`
 - Python: `https://github.com/wikimedia-enterprise/wme-sdk-python`
 
-To try requests by hand before writing code, the user can fork the Postman collection at `https://www.postman.com/wikimedia-enterprise`: a request for every endpoint, with login and token refresh built in.
+To try requests by hand before writing code, the user can open the Postman collection at `https://www.postman.com/wikimedia-enterprise/wikimedia-enterprise/collection/ugfjxwf/wikimedia-enterprise-apis`: a request for every endpoint, with login and token refresh built in.
 
 For daily snapshots, Realtime or higher volume, the user can talk to the team at `https://enterprise.wikimedia.com/contact/`.
