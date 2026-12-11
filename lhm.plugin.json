@@ -1,7 +1,7 @@
 {
   "identifier": "wikimedia-enterprise-docs",
   "name": "Wikimedia Enterprise docs",
-  "version": "1.3.0",
+  "version": "2.0.3",
   "description": "Wikimedia Enterprise API docs: search the guides, read every endpoint. Read-only, no account needed.",
   "author": "Wikimedia Enterprise",
   "authorUrl": "https://enterprise.wikimedia.com/",
@@ -20,7 +20,7 @@
     {
       "name": "search",
       "title": "Search the Wikimedia Enterprise docs",
-      "description": "Full-text search over the Wikimedia Enterprise API documentation: guide sections, the changelog, pricing, the Structured Contents overview, endpoints and response models. Exact tokens work best (a field name such as `reference_risk_score`, a status code such as `429`, or a path such as `/v2/snapshots/{identifier}/download`); plain questions work too. Returns ids to pass to `fetch`.",
+      "description": "Full-text search over the Wikimedia Enterprise API documentation: guide sections, the changelog, pricing, the Structured Contents overview, endpoints and response models. Exact tokens work best (a field name such as `reference_risk_score`, a status code such as `429`, or a path such as `/v2/snapshots/{identifier}/download`); plain questions work too. Returns ids to pass to `fetch`. It searches the documentation only, not Wikipedia articles, Commons files or other Wikimedia content; that content comes from the API itself.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -43,6 +43,7 @@
           },
           "limit": {
             "default": 10,
+            "description": "How many results to return, 1 to 25.",
             "type": "integer",
             "minimum": 1,
             "maximum": 25
@@ -56,7 +57,7 @@
     {
       "name": "fetch",
       "title": "Fetch a docs page, endpoint or model",
-      "description": "Full text for one id from `search`: `docs/<slug>` (a guide, as markdown; a `#section` suffix is accepted; `docs/changelog` is the release notes, `docs/pricing` the plans and `docs/api/structured-contents` the Structured Contents overview), `op/<operationId>` (one endpoint rendered from the OpenAPI definition) or `schema/<name>` (one response model).",
+      "description": "Full text for one id from `search`: `docs/<slug>` (a guide, as markdown; a `#section` suffix is accepted; `docs/changelog` is the release notes, `docs/pricing` the plans and `docs/api/structured-contents` the Structured Contents overview), `op/<operationId>` (one endpoint rendered from the OpenAPI definition) or `schema/<name>` (one response model). For an endpoint's request and response shape as structured JSON, use `get_endpoint`. An unknown id returns an error listing the guide ids.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -76,7 +77,7 @@
     {
       "name": "list_endpoints",
       "title": "List API endpoints",
-      "description": "Every endpoint in the Wikimedia Enterprise OpenAPI definition, in reference order, with its technical title, its plain-language line and a link into the reference. Filter with a tag: authentication, codes, languages, projects, namespaces, batches, wikidata-batches, snapshots, wikidata-snapshots, structured-snapshots, articles, structured-contents, wikidata, realtime-articles, realtime-wikidata.",
+      "description": "Every endpoint in the Wikimedia Enterprise OpenAPI definition, in reference order, with its technical title, its plain-language line and a link into the reference. It leaves out each endpoint's full description and parameters; use `get_endpoint` for those. An unknown tag returns an error listing the tags. Filter with a tag: authentication, codes, languages, projects, namespaces, batches, wikidata-batches, snapshots, wikidata-snapshots, structured-snapshots, articles, structured-contents, wikidata, realtime-articles, realtime-wikidata.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -91,7 +92,7 @@
     {
       "name": "get_endpoint",
       "title": "Get one endpoint",
-      "description": "The exact request and response shape of one endpoint, dereferenced from the OpenAPI definition (the source of truth), as structured JSON plus a markdown rendering. Identify it by `operationId`, or by `method` and `path`.",
+      "description": "The exact request and response shape of one endpoint, dereferenced from the OpenAPI definition (the source of truth), as structured JSON plus a markdown rendering. Identify it by `operationId`, or by `path` with `method`. Many paths take more than one method (HEAD, GET and POST); without `method`, the first one in reference order is returned, HEAD before GET before POST. Returns an error when nothing matches. For the prose guide around an endpoint, use `search` and `fetch`.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -101,7 +102,7 @@
             "type": "string"
           },
           "method": {
-            "description": "GET, HEAD or POST",
+            "description": "GET, HEAD or POST. Pass it with `path`: several paths take more than one method.",
             "type": "string"
           },
           "path": {
