@@ -56,6 +56,8 @@ Requests name a project by its identifier, such as `enwiki` for English Wikipedi
 
 ## Moving from the Foundational APIs
 
+Start with the Migration Guide, `https://enterprise.wikimedia.com/docs/migration-guide.md`: it lists the Wikimedia Enterprise endpoint or field that replaces each call, with before-and-after examples, and the calls that have no replacement. It covers the Action API, the REST APIs, EventStreams, the Wikidata APIs and the dumps.
+
 When code that used the Foundational APIs (the Action API, the MediaWiki REST API or the Wikimedia REST API) moves to Wikimedia Enterprise, four behaviors differ:
 
 - **Names match exactly.** Article Lookup does not upper-case the first letter or follow redirects: a lowercase or redirect title returns `404`. Look up the article's own title. To accept redirect titles, build a map from a snapshot: each article lists the titles that redirect to it in its `redirects` field, which Structured Contents responses leave out.

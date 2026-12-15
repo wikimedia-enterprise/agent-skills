@@ -1,7 +1,7 @@
 {
   "identifier": "wikimedia-enterprise-docs",
   "name": "Wikimedia Enterprise docs",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "description": "Wikimedia Enterprise API docs: search the guides, read every endpoint. Read-only, no account needed.",
   "author": "Wikimedia Enterprise",
   "authorUrl": "https://enterprise.wikimedia.com/",
@@ -182,6 +182,13 @@
       "name": "docs-metadata",
       "title": "Metadata",
       "description": "Reference endpoints for project codes, languages, projects, and namespaces used across the Wikimedia Enterprise API to build accurate queries.",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "https://enterprise.wikimedia.com/docs/migration-guide.md",
+      "name": "docs-migration-guide",
+      "title": "Migrate from the Wikimedia APIs to Wikimedia Enterprise",
+      "description": "Move your integration from the public Wikimedia APIs to Wikimedia Enterprise: this guide covers which API replaces each call, before-and-after examples, and limitations.",
       "mimeType": "text/markdown"
     },
     {
